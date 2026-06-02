@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مقياس ريفن المقنن للذكاء الفائق والقدرات الاستدلالية العليا (APM-30)</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --panel-bg: #111827;
+            --accent-neon: #06b6d4;
+            --accent-gold: #f59e0b;
+            --text-main: #f3f4f6;
+            --cell-bg: #1f2937;
+            --border-color: rgba(6, 182, 212, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+        body { background: var(--bg-dark); min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--text-main); padding: 10px; overflow-x: hidden; }
+        
+        .container { width: 100%; max-width: 480px; background: var(--panel-bg); border: 2px solid var(--border-color); border-radius: 16px; padding: 15px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5); position: relative; }
+        .header { border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 8px; margin-bottom: 12px; text-align: center; }
+        .header h1 { font-size: 15px; color: #ffffff; }
+        
+        /* المنطقة السرية المحدثة لتدعم اللمس والضغط المطول */
+        .badge-specialist { 
+            font-size: 11px; 
+            color: var(--accent-gold); 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            padding: 8px;
+            display: inline-block;
+            webkit-touch-callout: none; /* لمنع ظهور قوائم النظام عند الضغط المطول */
+        }
+        .badge-specialist:active { background: rgba(245, 158, 11, 0.1); border-radius: 4px; }
+
+        .welcome-title { font-size: 17px; color: var(--accent-gold); margin-bottom: 10px; font-weight: 700; text-align: center; }
+        .welcome-card { background: rgba(9, 13, 22, 0.6); border-right: 4px solid var(--accent-neon); padding: 12px; border-radius: 8px; margin-bottom: 15px; text-align: right; }
+        .welcome-text { font-size: 13px; line-height: 1.7; color: #cbd5e1; }
+        
+        .input-group { text-align: center; margin-bottom: 15px; }
+        .input-group input { background: #090d16; border: 2px solid var(--border-color); padding: 12px; border-radius: 8px; font-size: 14px; color: #ffffff; width: 95%; text-align: center; outline: none; }
+
+        .status-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #090d16; padding: 8px 12px; border-radius: 8px; font-size: 12px; }
+        .progress-track { width: 40%; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: var(--accent-neon); transition: width 0.3s; }
+        .timer-box { font-weight: bold; color: #f87171; }
+
+        .matrix-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 290px; margin: 0 auto 15px auto; background: #090d16; padding: 10px; border-radius: 12px; }
+        .cell { background: var(--cell-bg); border-radius: 8px; aspect-ratio: 1; display: flex; justify-content: center; align-items: center; border: 1px solid rgba(255,255,255,0.02); padding: 5px; position: relative; }
+        .cell.missing { border: 2px dashed var(--accent-gold); font-size: 24px; color: var(--accent-gold); font-weight: bold; background: rgba(245, 158, 11, 0.05); }
+
+        .options-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 350px; margin: 0 auto; }
+        .option-item { background: var(--cell-bg); border: 1px solid rgba(255,255,255,0.04); border-radius: 12px; aspect-ratio: 1; cursor: pointer; display: flex; justify-content: center; align-items: center; padding: 5px; transition: 0.2s; }
+        .option-item:hover { border-color: var(--accent-neon); transform: scale(1.02); }
+
+        .raven-svg { width: 100%; height: 100%; max-width: 75px; max-height: 75px; }
+        .raven-svg line, .raven-svg circle, .raven-svg rect, .raven-svg polygon { stroke: #e5e7eb; stroke-width: 6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        .raven-svg .filled-part { fill: var(--accent-neon); stroke: var(--accent-neon); stroke-width: 1; }
+        .raven-svg .gold-accent { stroke: var(--accent-gold); stroke-width: 8; }
+
+        .report-screen, .admin-screen { display: none; text-align: center; }
+        .diagnostic-card { background: #090d16; border: 1px solid var(--accent-gold); border-radius: 12px; padding: 15px; margin-bottom: 15px; text-align: right; }
+        
+        .analysis-section { margin-top: 12px; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; border-left: 3px solid var(--accent-neon); }
+        .analysis-title { color: var(--accent-gold); font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+        .analysis-body { color: #d1d5db; font-size: 12.5px; line-height: 1.6; }
+
+        .btn-action { background: rgba(255,255,255,0.04); color: #ffffff; border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer; margin: 5px; transition: 0.2s; }
+        .btn-prime { background: var(--accent-gold); color: #090d16; border-color: var(--accent-gold); }
+        .btn-print { background: #10b981; color: #ffffff; border-color: #10b981; }
+        .btn-danger { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+
+        .admin-table-container { width: 100%; overflow-x: auto; margin-top: 15px; background: #090d16; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); }
+        table { width: 100%; border-collapse: collapse; text-align: right; font-size: 12px; color: #cbd5e1; }
+        th, td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        th { background: rgba(6, 182, 212, 0.1); color: var(--accent-neon); }
+
+        @media print {
+            body { background: #ffffff !important; color: #000000 !important; padding: 0; }
+            .container { border: none !important; box-shadow: none !important; background: #ffffff !important; max-width: 100% !important; }
+            .diagnostic-card { background: #ffffff !important; border: 1px solid #000000 !important; color: #000000 !important; }
+            .analysis-section { background: #f9fafb !important; border-left: 3px solid #000000 !important; color: #000000 !important; }
+            .analysis-title { color: #000000 !important; }
+            .analysis-body { color: #1f2937 !important; }
+            .btn-action, .header h1, .badge-specialist { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>مقياس ريفن للمصفوفات المتتابعة المتقدمة (APM-30)</h1>
+            <div class="badge-specialist" id="secretTriggerBtn">إشراف وتطوير المعايير: الأخصائية صفاء المصري 🔒</div>
+        </div>
+
+        <div id="introScreen">
+            <h2 class="welcome-title">مرحباً بك في تحدي استكشاف القدرات العليا 🧠✨</h2>
+            <div class="welcome-card">
+                <p class="welcome-text">أمامك 30 فقرة مقننة هندسياً وموزعة سيكومترياً لقياس كفاءة الاستدلال المجرد بدقة عالية وثبات ممتاز. ركز في تتابع الأنماط والدوران، وانطلق بثقة.</p>
+            </div>
+            <div class="input-group">
+                <input type="text" id="userNameInput" placeholder="أدخل اسم المفحوص الثلاثي..." autocomplete="off">
+            </div>
+            <div style="text-align: center;">
+                <button class="btn-action btn-prime" onclick="startAssessment()">ابدأ جلسة القياس الرسمية 🚀</button>
+            </div>
+        </div>
+
+        <div id="assessmentZone" style="display: none;">
+            <div class="status-bar">
+                <span id="progressText" style="font-weight: 600; color: var(--accent-neon);">الفقرة: 1 / 30</span>
+                <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                <div class="timer-box">⏱️ <span id="timerCountdown">60</span> ث</div>
+            </div>
+            <div class="matrix-grid" id="matrixGrid"></div>
+            <div class="options-grid" id="optionsZone"></div>
+        </div>
+
+        <div class="report-screen" id="reportZone">
+            <div class="diagnostic-card" id="printableArea">
+                <h2 style="color: var(--accent-gold); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; margin-bottom: 10px; font-size: 15px;">📊 التقرير السيكومتري وتحليل الشخصية الإدراكية</h2>
+                <p id="reportTargetName" style="font-size: 13.5px; font-weight: 700; color: #ffffff;"></p>
+                <p id="reportDate" style="font-size: 11px; color: #94a3b8; margin-top: 2px;"></p>
+                <p id="scoreOutput" style="font-size: 13px; color: var(--accent-neon); margin: 6px 0; font-weight: bold;"></p>
+                
+                <div id="dynamicAnalysisZone"></div>
+            </div>
+            <button class="btn-action btn-print" onclick="window.print()">طباعة التقرير الرسمي 🖨️</button>
+            <button class="btn-action btn-prime" onclick="location.reload()">فحص مفحوص جديد 🔁</button>
+        </div>
+
+        <div class="admin-screen" id="adminZone">
+            <h2 style="color: var(--accent-gold); font-size: 15px; margin-bottom: 10px;">📋 السجل التاريخي النهائي لنتائج المفحوصين</h2>
+            <div class="admin-table-container">
+                <table id="adminLogTable">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>النتيجة</th>
+                            <th>التاريخ والوقت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 15px;">
+                <button class="btn-action btn-danger" onclick="clearSystemLog()">مسح السجل بالكامل ⚠️</button>
+                <button class="btn-action" onclick="closeAdminPanel()">إغلاق اللوحة ❌</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // قاعدة البيانات السيكومترية الصلبة لـ 30 فقرة
+        const matrixDatabase = [
+            { id: 1,  cells: ["1_1_1", "1_1_2", "1_1_3", "2_1_1", "2_1_2", "2_1_3", "3_1_1", "3_1_2"], correct: "3_1_3", fakes: ["1_1_3", "3_1_1", "2_1_2", "3_2_3", "2_1_3"] },
+            { id: 2,  cells: ["2_1_1", "2_1_2", "2_1_4", "3_1_1", "3_1_2", "3_1_4", "1_1_1", "1_1_2"], correct: "1_1_4", fakes: ["1_1_1", "2_1_4", "3_1_2", "1_2_4", "3_1_1"] },
+            { id: 3,  cells: ["3_2_1", "3_2_2", "3_2_3", "1_2_1", "1_2_2", "1_2_3", "2_2_1", "2_2_2"], correct: "2_2_3", fakes: ["2_2_1", "3_2_3", "1_2_2", "2_1_3", "3_1_1"] },
+            { id: 4,  cells: ["1_3_1", "2_3_1", "3_3_1", "1_3_2", "2_3_2", "3_3_2", "1_3_3", "2_3_3"], correct: "3_3_3", fakes: ["3_3_1", "1_3_3", "2_3_2", "3_1_3", "2_3_3"] },
+            { id: 5,  cells: ["2_1_4", "3_1_3", "1_1_2", "2_2_4", "3_2_3", "1_2_2", "2_3_4", "3_3_3"], correct: "1_3_2", fakes: ["1_1_2", "3_3_3", "1_3_4", "2_3_2", "3_1_2"] },
+            { id: 6,  cells: ["3_2_2", "1_2_3", "2_2_4", "3_3_2", "1_3_3", "2_3_4", "3_1_2", "1_1_3"], correct: "2_1_4", fakes: ["2_2_4", "2_1_2", "1_1_3", "3_1_4", "2_3_4"] },
+            { id: 7,  cells: ["1_1_1", "2_2_2", "3_3_3", "2_1_1", "3_2_2", "1_3_3", "3_1_1", "1_2_2"], correct: "2_3_3", fakes: ["2_2_2", "3_3_3", "2_3_1", "1_3_3", "3_1_1"] },
+            { id: 8,  cells: ["2_3_4", "1_2_3", "3_1_2", "3_3_4", "2_2_3", "1_1_2", "1_3_4", "3_2_3"], correct: "2_1_2", fakes: ["2_3_4", "1_1_2", "2_1_4", "3_2_2", "1_2_3"] },
+            { id: 9,  cells: ["3_1_1", "3_2_2", "3_3_3", "1_1_1", "1_2_2", "1_3_3", "2_1_1", "2_2_2"], correct: "2_3_3", fakes: ["2_2_2", "3_3_3", "2_3_1", "1_3_3", "2_1_1"] },
+            { id: 10, cells: ["1_2_4", "2_2_3", "3_2_2", "1_3_4", "2_3_3", "3_3_2", "1_1_4", "2_1_3"], correct: "3_1_2", fakes: ["3_2_2", "2_1_3", "3_1_4", "1_1_4", "3_3_2"] },
+            { id: 11, cells: ["2_2_1", "3_2_2", "1_2_3", "2_3_1", "3_3_2", "1_3_3", "2_1_1", "3_1_2"], correct: "1_1_3", fakes: ["1_2_3", "1_1_1", "3_1_2", "2_1_3", "1_3_3"] },
+            { id: 12, cells: ["3_3_3", "2_3_2", "1_3_1", "3_1_3", "2_1_2", "1_1_1", "3_2_3", "2_2_2"], correct: "1_2_1", fakes: ["1_3_1", "1_2_2", "2_2_2", "1_1_1", "3_2_3"] },
+            { id: 13, cells: ["1_1_2", "1_2_3", "1_3_4", "2_1_2", "2_2_3", "2_3_4", "3_1_2", "3_2_3"], correct: "3_3_4", fakes: ["3_1_2", "1_3_4", "3_3_2", "2_3_4", "3_2_3"] },
+            { id: 14, cells: ["2_1_1", "1_2_2", "3_3_3", "3_1_1", "2_2_2", "1_3_3", "1_1_1", "3_2_2"], correct: "2_3_3", fakes: ["2_2_2", "3_3_3", "2_3_1", "1_3_3", "1_1_1"] },
+            { id: 15, cells: ["3_2_4", "2_2_1", "1_2_2", "3_3_4", "2_3_1", "1_3_2", "3_1_4", "2_1_1"], correct: "1_1_2", fakes: ["1_2_2", "1_1_4", "2_1_1", "3_1_4", "1_3_2"] },
+            { id: 16, cells: ["1_3_3", "3_3_4", "2_3_1", "1_1_3", "3_1_4", "2_1_1", "1_2_3", "3_2_4"], correct: "2_2_1", fakes: ["2_3_1", "2_2_4", "1_2_3", "2_1_1", "3_2_4"] },
+            { id: 17, cells: ["2_1_2", "2_2_3", "2_3_4", "3_1_2", "3_2_3", "3_3_4", "1_1_2", "1_2_3"], correct: "1_3_4", fakes: ["1_2_3", "1_3_2", "2_3_4", "1_1_2", "3_3_4"] },
+            { id: 18, cells: ["3_1_4", "1_1_1", "2_1_2", "3_2_4", "1_2_1", "2_2_2", "3_3_4", "1_3_1"], correct: "2_3_2", fakes: ["2_1_2", "2_3_4", "1_3_1", "2_2_2", "3_3_4"] },
+            { id: 19, cells: ["1_2_1", "3_2_2", "2_2_3", "1_3_1", "3_3_2", "2_3_3", "1_1_1", "3_1_2"], correct: "2_1_3", fakes: ["2_2_3", "2_1_1", "3_1_2", "1_1_1", "2_3_3"] },
+            { id: 20, cells: ["2_3_2", "2_2_3", "2_1_4", "3_3_2", "3_2_3", "3_1_4", "1_3_2", "1_2_3"], correct: "1_1_4", fakes: ["1_2_3", "1_1_2", "2_1_4", "1_3_2", "3_1_4"] },
+            { id: 21, cells: ["3_1_3", "2_1_2", "1_1_1", "3_2_3", "2_2_2", "1_2_1", "3_3_3", "2_3_2"], correct: "1_3_1", fakes: ["1_1_1", "1_3_3", "2_3_2", "1_2_1", "3_3_3"] },
+            { id: 22, cells: ["1_1_1", "2_1_2", "3_1_3", "1_2_2", "2_2_3", "3_2_4", "1_3_3", "2_3_4"], correct: "3_3_1", fakes: ["3_1_3", "3_3_4", "2_3_4", "1_3_3", "3_2_4"] },
+            { id: 23, cells: ["2_2_4", "1_2_1", "3_2_2", "2_3_4", "1_3_1", "3_3_2", "2_1_4", "1_1_1"], correct: "3_1_2", fakes: ["3_2_2", "3_1_4", "1_1_1", "2_1_4", "3_3_2"] },
+            { id: 24, cells: ["3_3_2", "2_3_3", "1_3_4", "3_1_2", "2_1_3", "1_1_4", "3_2_2", "2_2_3"], correct: "1_2_4", fakes: ["1_3_4", "1_2_2", "2_2_3", "1_1_4", "3_2_2"] },
+            { id: 25, cells: ["1_1_3", "3_2_3", "2_3_3", "1_2_4", "3_3_4", "2_1_4", "1_3_1", "3_1_1"], correct: "2_2_1", fakes: ["2_3_3", "2_1_4", "2_2_4", "1_3_1", "3_1_1"] },
+            { id: 26, cells: ["2_1_1", "3_2_2", "1_3_3", "2_2_4", "3_3_1", "1_1_2", "2_3_3", "3_1_4"], correct: "1_2_1", fakes: ["1_3_3", "1_2_2", "2_3_3", "1_1_2", "3_1_4"] },
+            { id: 27, cells: ["3_2_2", "2_3_3", "1_1_4", "3_3_2", "2_1_3", "1_2_4", "3_1_2", "2_2_3"], correct: "1_3_4", fakes: ["1_1_4", "1_3_2", "2_2_3", "1_2_4", "3_1_2"] },
+            { id: 28, cells: ["1_3_4", "1_2_3", "1_1_2", "2_3_4", "2_2_3", "2_1_2", "3_3_4", "3_2_3"], correct: "3_1_2", fakes: ["3_3_4", "3_1_4", "2_1_2", "3_2_3", "1_1_2"] },
+            { id: 29, cells: ["2_2_3", "3_2_4", "1_2_1", "2_3_3", "3_3_4", "1_3_1", "2_1_3", "3_1_4"], correct: "1_1_1", fakes: ["1_2_1", "1_1_3", "3_1_4", "1_3_1", "2_1_3"] },
+            { id: 30, cells: ["1_3_2", "2_1_3", "3_2_4", "2_3_2", "3_1_3", "1_2_4", "3_3_2", "1_1_3"], correct: "2_2_4", fakes: ["2_3_2", "2_2_2", "1_1_3", "1_2_4", "3_2_4"] }
+        ];
+
+        let currentItem = 0;
+        let finalScore = 0;
+        let subjectName = "";
+        let timerInterval = null;
+        let timeLeft = 60;
+        const totalItems = 30;
+        const SECRET_KEY = "Safaa2026";
+
+        function startAssessment() {
+            let name = document.getElementById('userNameInput').value.trim();
+            if (!name) { alert("لطفاً، أدخل اسم المفحوص لتوثيق الجلسة."); return; }
+            subjectName = name;
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('assessmentZone').style.display = 'block';
+            loadStep();
+        }
+
+        function loadStep() {
+            const grid = document.getElementById('matrixGrid');
+            const optionsZone = document.getElementById('optionsZone');
+            grid.innerHTML = ''; optionsZone.innerHTML = '';
+            
+            document.getElementById('progressText').innerText = `الفقرة: ${currentItem + 1} / ${totalItems}`;
+            document.getElementById('progressFill').style.width = ((currentItem + 1) / totalItems) * 100 + '%';
+
+            const currentData = matrixDatabase[currentItem];
+
+            for (let i = 0; i < 9; i++) {
+                let cell = document.createElement('div');
+                if (i === 8) {
+                    cell.className = 'cell missing'; cell.innerText = '؟';
+                } else {
+                    cell.className = 'cell';
+                    let tokens = currentData.cells[i].split('_');
+                    cell.innerHTML = drawSVG(parseInt(tokens[0]), parseInt(tokens[1]), parseInt(tokens[2]));
+                }
+                grid.appendChild(cell);
+            }
+
+            let allOptions = [{ code: currentData.correct, isCorrect: true }];
+            currentData.fakes.forEach(f => allOptions.push({ code: f, isCorrect: false }));
+            allOptions.sort((a, b) => (a.code.charCodeAt(0) - b.code.charCodeAt(0) + currentItem) % 3 - 1);
+
+            allOptions.forEach(optData => {
+                let opt = document.createElement('div');
+                opt.className = 'option-item';
+                let tokens = optData.code.split('_');
+                opt.innerHTML = drawSVG(parseInt(tokens[0]), parseInt(tokens[1]), parseInt(tokens[2]));
+                opt.onclick = () => next(optData.isCorrect);
+                optionsZone.appendChild(opt);
+            });
+
+            startTimer();
+        }
+
+        function drawSVG(s, p, o) {
+            let svg = `<svg class="raven-svg" viewBox="0 0 100 100">`;
+            if (s === 1) svg += `<circle cx="50" cy="50" r="30" />`;
+            else if (s === 2) svg += `<rect x="20" y="20" width="60" height="60" rx="4" />`;
+            else svg += `<polygon points="50,15 15,85 85,85" />`;
+
+            if (p === 2) svg += `<circle cx="50" cy="50" r="7" class="filled-part" />`;
+            else if (p === 3) svg += `<line x1="20" y1="50" x2="80" y2="50" stroke-width="4"/><line x1="50" y1="20" x2="50" y2="80" stroke-width="4"/>`;
+
+            let coords = [[50,23],[77,50],[50,77],[23,50]];
+            svg += `<circle cx="${coords[o-1][0]}" cy="${coords[o-1][1]}" r="5.5" class="gold-accent" /><line x1="50" y1="50" x2="${coords[o-1][0]}" y2="${coords[o-1][1]}" class="gold-accent" />`;
+            return svg + `</svg>`;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 60;
+            document.getElementById('timerCountdown').innerText = timeLeft;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timerCountdown').innerText = timeLeft;
+                if (timeLeft <= 0) next(false);
+            }, 1000);
+        }
+
+        function next(isCorrect) {
+            if (isCorrect) finalScore++;
+            currentItem++;
+            if (currentItem < totalItems) loadStep();
+            else showReport();
+        }
+
+        function showReport() {
+            clearInterval(timerInterval);
+            document.getElementById('assessmentZone').style.display = 'none';
+            document.getElementById('reportZone').style.display = 'block';
+            
+            let timeStamp = new Date().toLocaleString('ar-EG');
+            document.getElementById('reportTargetName').innerText = `المفحوص: ${subjectName}`;
+            document.getElementById('reportDate').innerText = `تاريخ وتوقيت الجلسة: ${timeStamp}`;
+            document.getElementById('scoreOutput').innerText = `النتيجة الإجمالية: حل ${finalScore} من أصل 30 فقرة مستقلة`;
+            
+            saveResultToStorage(subjectName, finalScore, timeStamp);
+
+            let zone = document.getElementById('dynamicAnalysisZone');
+            zone.innerHTML = '';
+
+            let sections = [];
+            if (finalScore >= 26) {
+                sections = [
+                    { t: "🧠 النمط الذهني وتحليل الشخصية العقلية:", b: "صاحب عقلية استراتيجية فائقة، يتميز بقدرة استثنائية على التجريد وفصل المشتتات البصرية المعقدة. يمتلك سمات القيادة الفكرية والفضول العلمي العالي." },
+                    { t: "🧩 أسلوب حل المشكلات الإدراكية:", b: "يعتمد على التفكيك الهيكلي السريع للمشكلة، ولديه مرونة معرفية نادرة تمكنه من الانتقال بين عدة قواعد منطقية في آن واحد دون تشتت." },
+                    { t: "🚀 البيئة التعليمية والمهنية المثالية:", b: "البيئات عالية التحدي، مثل الأبحاث المتقدمة، حل المشكلات البرمجية المعقدة، والبرامج الإثرائية المصممة خصيصاً للموهوبين والنوابغ." }
+                ];
+            } else if (finalScore >= 18) {
+                sections = [
+                    { t: "🧠 النمط الذهني وتحليل الشخصية العقلية:", b: "عقلية تحليلية منظمة جداً، يمتلك مهارات استدلال فوق متوسطة، ولديه انتباه ممتاز للتفاصيل والترابطات المنطقية الدقيقة في المواقف المعقدة." },
+                    { t: "🧩 أسلوب حل المشكلات الإدراكية:", b: "يتبع أسلوباً منطقياً تدرجياً؛ يقوم بفحص العلاقات الأفقية أولاً ثم العمودية لتوليد الحلول وتجنب التخمين العشوائي." },
+                    { t: "🚀 البيئة التعليمية والمهنية المثالية:", b: "المجالات الهندسية، الإدارة التنفيذية، والتخصصات العلمية التي تتطلب دقة فكرية وقدرة عالية على التخطيط الاستراتيجي المستمر." }
+                ];
+            } else if (finalScore >= 11) {
+                sections = [
+                    { t: "🧠 النمط الذهني وتحليل الشخصية العقلية:", b: "عقلية واقعية وتطبيقية، يقع ضمن النطاق الطبيعي والمعتمد للفئة العمرية. يمتلك قدرة جيدة على فهم التعليمات القياسية وتنفيذ الأنماط المألوفة." },
+                    { t: "🧩 أسلوب حل المشكلات الإدراكية:", b: "يعتمد على المحاولة والخطأ البصري المقارن، ويميل إلى حل المشكلات التي تعتمد على نماذج مرئية سابقة بدلاً من التجريد الكامل." },
+                    { t: "🚀 البيئة التعليمية والمهنية المثالية:", b: "البيئات المهنية والتعليمية المنظمة والمحددة بوضوح، والتي تعتمد على خطوات عمل إجرائية واضحة ومستقرة." }
+                ];
+            } else {
+                sections = [
+                    { t: "🧠 النمط الذهني وتحليل الشخصية العقلية:", b: "عقلية تميل إلى التبسيط وتجنب التعقيد المعرفي، يواجه صعوبة مؤقتة في عزل المشتتات البصرية وعلاقات الدوران المعقدة." },
+                    { t: "🧩 أسلوب حل المشكلات الإدراكية:", b: "يندفع أحياناً نحو التخمين السريع عند مواجهة ضغط الوقت أو تداخل الأنماط الهندسية الكثيفة." },
+                    { t: "🚀 البرامج الداعمة الموصى بها:", b: "يحتاج بشكل أساسي إلى برامج إثرائية متخصصة لتنمية التفكير التجريدي، والتدريب على مهارات التفكيك البصري والمنطق الرياضي." }
+                ];
+            }
+
+            sections.forEach(sec => {
+                let div = document.createElement('div');
+                div.className = 'analysis-section';
+                div.innerHTML = `<div class="analysis-title">${sec.t}</div><div class="analysis-body">${sec.b}</div>`;
+                zone.appendChild(div);
+            });
+        }
+
+        function saveResultToStorage(name, score, date) {
+            let currentLogs = JSON.parse(localStorage.getItem('raven_assessment_logs')) || [];
+            currentLogs.push({ name: name, score: score + " / 30", date: date });
+            localStorage.setItem('raven_assessment_logs', JSON.stringify(currentLogs));
+        }
+
+        function openSecretPanel() {
+            let pass = prompt("الرجاء إدخال كلمة المرور السرية للأخصائية للوصول للسجل:");
+            if (pass === SECRET_KEY) {
+                document.getElementById('introScreen').style.display = 'none';
+                document.getElementById('assessmentZone').style.display = 'none';
+                document.getElementById('reportZone').style.display = 'none';
+                document.getElementById('adminZone').style.display = 'block';
+                renderAdminTable();
+            } else if (pass !== null) {
+                alert("كلمة المرور غير صحيحة! الدخول مقتصر على الأخصائية المشرفة فقط.");
+            }
+        }
+
+        function renderAdminTable() {
+            let tbody = document.querySelector('#adminLogTable tbody');
+            tbody.innerHTML = '';
+            let currentLogs = JSON.parse(localStorage.getItem('raven_assessment_logs')) || [];
+            
+            if (currentLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#94a3b8;">لا يوجد أي نتائج مسجلة حتى الآن.</td></tr>`;
+                return;
+            }
+
+            currentLogs.reverse().forEach(log => {
+                let tr = document.createElement('tr');
+                tr.innerHTML = `<td>${log.name}</td><td style="color:var(--accent-neon); font-weight:bold;">${log.score}</td><td>${log.date}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function clearSystemLog() {
+            if (confirm("هل أنتِ متأكدة من رغبتكِ في حذف السجل بالكامل؟ لا يمكن التراجع عن هذا الإجراء.")) {
+                localStorage.removeItem('raven_assessment_logs');
+                renderAdminTable();
+            }
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminZone').style.display = 'none';
+            document.getElementById('introScreen').style.display = 'block';
+        }
+
+        // --- نظام الاستشعار الذكي المطور لحل المشكلة نهائياً (دعم الكمبيوتر والهواتف) ---
+        const triggerBtn = document.getElementById('secretTriggerBtn');
+        let touchTimeout;
+
+        // 1. طريقة الكمبيوتر: نقر عادي لفتح القفل الفوري
+        triggerBtn.addEventListener('click', () => {
+            openSecretPanel();
+        });
+
+        // 2. طريقة الهواتف الذكية والأجهزة اللوحية: ضغط مطول لمدة ثانية واحدة
+        triggerBtn.addEventListener('touchstart', (e) => {
+            touchTimeout = setTimeout(() => {
+                openSecretPanel();
+            }, 1000); // 1000 ميلي ثانية = ثانية واحدة كاملة
+        });
+
+        triggerBtn.addEventListener('touchend', () => {
+            clearTimeout(touchTimeout);
+        });
+    </script>
+</body>
+</html>
